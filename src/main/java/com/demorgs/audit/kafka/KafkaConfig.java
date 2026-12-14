@@ -17,6 +17,9 @@ import org.springframework.kafka.support.serializer.DeserializationException;
 import org.springframework.util.backoff.BackOff;
 import org.springframework.util.backoff.FixedBackOff;
 
+import io.micrometer.core.instrument.Counter;
+import io.micrometer.core.instrument.MeterRegistry;
+
 @Configuration(proxyBeanMethods = false)
 public class KafkaConfig {
 
@@ -38,14 +41,19 @@ public class KafkaConfig {
 
 	@Bean
 	DefaultErrorHandler errorHandler(KafkaTemplate<Object, Object> kafkaTemplate,
+			MeterRegistry meterRegistry,
 			@Value("${audit.kafka.retry.interval-ms}") long intervalMs,
 			@Value("${audit.kafka.retry.attempts}") long attempts) {
 		DeadLetterPublishingRecoverer recoverer = new DeadLetterPublishingRecoverer(kafkaTemplate,
 				(record, exception) -> new TopicPartition(DLT_TOPIC, record.partition()));
+		Counter deadLetters = Counter.builder("audit.events.dlt")
+				.description("Messages sent to the dead letter topic")
+				.register(meterRegistry);
 		DefaultErrorHandler errorHandler = new DefaultErrorHandler((record, exception) -> {
 			log.error("Sending message {}-{}@{} to {}", record.topic(), record.partition(), record.offset(),
 					DLT_TOPIC, exception);
 			recoverer.accept(record, exception);
+			deadLetters.increment();
 		}, new FixedBackOff(intervalMs, attempts));
 		// Bad JSON gets the same retries as any other invalid message.
 		errorHandler.removeClassification(DeserializationException.class);

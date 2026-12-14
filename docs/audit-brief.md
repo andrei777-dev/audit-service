@@ -71,4 +71,5 @@ folder `demo_RNG/`.
   Flyway migration `V1__create_bet_audit.sql`, Kafka consumer with `bets.DLT`.
 - Database failures are retried until the insert succeeds; only invalid messages go to `bets.DLT`.
 - Done: read endpoint `GET /api/v1/audit/bets/{betId}`.
-- Next: metrics.
+- Done: actuator limited to `health, info, prometheus`; metrics `audit.events.saved`,
+  `audit.events.duplicate`, `audit.events.dlt` and Kafka consumer metrics (including lag).
