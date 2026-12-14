@@ -31,3 +31,10 @@ build/
 
 ### VS Code ###
 .vscode/
+
+### Claude Code ###
+.claude/settings.local.json
+
+### Secrets ###
+.env
+.env.*
