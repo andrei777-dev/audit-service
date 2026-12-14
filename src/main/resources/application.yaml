@@ -1,3 +1,19 @@
+server:
+  port: ${SERVER_PORT:7779}
+
 spring:
   application:
     name: audit
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:demorng_db}?currentSchema=${DB_SCHEMA:audit}
+    username: ${DB_USERNAME:audit_user}
+    password: ${DB_PASSWORD:}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        default_schema: ${DB_SCHEMA:audit}
+  flyway:
+    default-schema: ${DB_SCHEMA:audit}
+    schemas: ${DB_SCHEMA:audit}
