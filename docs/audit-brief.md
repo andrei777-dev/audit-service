@@ -67,5 +67,7 @@ folder `demo_RNG/`.
 5. DB users: a single user; append-only enforced by a trigger.
 
 ## Status
-- Done: project generated, Claude Code configured, database and user created.
-- Next: Flyway migration `V1__create_bet_audit.sql`, then the Kafka consumer.
+- Done: project generated, Claude Code configured, database and user created,
+  Flyway migration `V1__create_bet_audit.sql`, Kafka consumer with `bets.DLT`.
+- Database failures are retried until the insert succeeds; only invalid messages go to `bets.DLT`.
+- Next: read endpoint `GET /api/v1/audit/bets/{betId}`, then metrics.

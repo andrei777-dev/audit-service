@@ -17,3 +17,23 @@ spring:
   flyway:
     default-schema: ${DB_SCHEMA:audit}
     schemas: ${DB_SCHEMA:audit}
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    consumer:
+      group-id: ${KAFKA_GROUP_ID:audit}
+      # A new group reads the topic from the start, so no bet is skipped.
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.ErrorHandlingDeserializer
+      properties:
+        spring.deserializer.value.delegate.class: com.demorgs.audit.kafka.BetMessageDeserializer
+    # The only producer is the one that writes to the dead letter topic.
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: com.demorgs.audit.kafka.DltValueSerializer
+
+audit:
+  kafka:
+    retry:
+      interval-ms: ${KAFKA_RETRY_INTERVAL_MS:1000}
+      attempts: ${KAFKA_RETRY_ATTEMPTS:3}
