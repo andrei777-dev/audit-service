@@ -37,8 +37,9 @@ folder `demo_RNG/`.
   `id` BIGSERIAL PK, `event_id` UUID NOT NULL UNIQUE, `bet_id` UUID NOT NULL,
   `event_type` VARCHAR(20) NOT NULL, `payload` JSONB NOT NULL,
   `recorded_at` TIMESTAMP DEFAULT NOW().
-- **INSERT only**: a database trigger rejects any UPDATE or DELETE on `bet_audit`
+- **INSERT only**: a database trigger rejects any UPDATE, DELETE or TRUNCATE on `bet_audit`
   (created in the Flyway migration).
+- Index on `bet_id` (used by the read endpoint).
 - Idempotency: Kafka is at-least-once, so inserts use
   `ON CONFLICT (event_id) DO NOTHING`.
 - Credentials come from environment variables (`${DB_PASSWORD:...}`);
